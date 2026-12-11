@@ -1,144 +1,347 @@
-# Issue Tracker
+# Issue Tracker – MERN Stack
 
-A full-stack bug/issue tracker built with the MERN stack (MongoDB, Express.js, React, Node.js). Teams can log issues, set priorities, assign owners and move issues through a controlled status workflow.
+A full-stack bug and issue tracking application built using MongoDB, Express.js, React, and Node.js.
 
-> Built for the Frigga Cloud Software Developer Intern assessment.
+> Developed for the Frigga Cloud Software Developer Intern Assessment.
 
-## Problem it solves
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/Revanth9911/issue-tracker)
+[![MERN Stack](https://img.shields.io/badge/Stack-MERN-green)](#tech-stack)
+[![Tests](https://img.shields.io/badge/Backend%20Tests-25%20Passed-success)](#testing)
 
-Small teams often track bugs in chat threads or spreadsheets, so issues get lost and nobody knows what state they are in. This app gives a single place to create issues, see what is open, and enforce a clear lifecycle: **Open → In Progress → Resolved → Closed**.
+## 1. Project Overview
 
-## Features
+Software teams often track bugs through chat messages or spreadsheets. This can lead to missed issues, unclear ownership, and confusion about progress.
 
-- Create, view, edit and delete issues (title, description, priority, assignee)
-- Enforced status workflow (no skipping steps; Closed is final; Resolved can be reopened)
-- Search by text, filter by status and priority, paginated list
-- Dashboard counts per status
-- Validation on both client and server, with clear error messages
-- Centralised API error handling (400 validation, 404 not found, 409 invalid transition, JSON errors)
-- Automated API tests (Jest + Supertest + in-memory MongoDB)
+Issue Tracker provides a centralized dashboard to create, organize, search, filter, and manage software issues through a controlled workflow.
 
-## Tech stack
+The application supports issue priorities, assignees, pagination, status tracking, and backend validation.
 
-| Layer    | Tools                                   |
-| -------- | --------------------------------------- |
-| Database | MongoDB, Mongoose                       |
-| Backend  | Node.js, Express.js                     |
-| Frontend | React 18, Vite                          |
-| Testing  | Jest, Supertest, mongodb-memory-server  |
+## 2. Key Features
 
-## Architecture
+- Create, view, edit, and delete issues.
+- Manage issue title, description, priority, and assignee.
+- Controlled status workflow:
+  `Open → In Progress → Resolved → Closed`
+- Prevent invalid status transitions.
+- Closed issues are read-only:
+  - Edit button hidden in the frontend.
+  - Backend rejects PATCH requests with HTTP 409.
+- Search issues by title and description.
+- Filter issues by status and priority.
+- Paginated issue listing.
+- Dashboard counts for each issue status.
+- Client-side and server-side validation.
+- Centralized API error handling.
+- Automated backend API tests.
 
+## 3. Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, Vite |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| API Testing | Jest, Supertest |
+| Test Database | mongodb-memory-server |
+| Version Control | Git, GitHub |
+| AI Development | Code0 VS Code Extension |
+
+## 4. System Architecture
+
+```text
+             React Frontend
+                (Vite)
+                  |
+             HTTP Requests
+                  |
+                  v
+             Express API
+                  |
+             API Routes
+                  |
+             Controllers
+                  |
+          Validation & Rules
+                  |
+             Mongoose
+                  |
+                  v
+              MongoDB
 ```
+
+### Project Structure
+
+```text
 issue-tracker/
+│
 ├── backend/
 │   ├── src/
-│   │   ├── config/db.js              # Mongo connection
-│   │   ├── models/Issue.js           # Schema + validation
-│   │   ├── controllers/              # Request handling / business rules
-│   │   ├── routes/issueRoutes.js     # Route definitions
-│   │   ├── middleware/               # Error handler, ObjectId validation
-│   │   ├── utils/                    # ApiError, status workflow rules
-│   │   ├── app.js                    # Express app (importable for tests)
-│   │   └── server.js                 # Entry point (DB connect + listen)
-│   └── tests/issues.test.js
-└── frontend/
-    └── src/
-        ├── api.js                    # Fetch wrapper + shared constants
-        ├── App.jsx                   # State, data loading, layout
-        └── components/               # IssueForm, IssueCard, Filters, StatsBar
+│   │   ├── config/
+│   │   │   └── db.js
+│   │   ├── controllers/
+│   │   │   └── issueController.js
+│   │   ├── middleware/
+│   │   │   ├── errorHandler.js
+│   │   │   └── validateObjectId.js
+│   │   ├── models/
+│   │   │   └── Issue.js
+│   │   ├── routes/
+│   │   │   └── issueRoutes.js
+│   │   ├── utils/
+│   │   │   ├── ApiError.js
+│   │   │   └── workflow.js
+│   │   ├── app.js
+│   │   └── server.js
+│   └── tests/
+│       └── issues.test.js
+│
+├── frontend/
+│   └── src/
+│       ├── components/
+│       │   ├── Filters.jsx
+│       │   ├── IssueCard.jsx
+│       │   ├── IssueForm.jsx
+│       │   └── StatsBar.jsx
+│       ├── App.jsx
+│       ├── api.js
+│       └── main.jsx
+│
+├── screenshots/
+│   ├── dashboard.png
+│   ├── filter.png
+│   ├── validation.png
+│   └── closed-issue-readonly.png
+│
+├── .gitignore
+└── README.md
 ```
 
-Request flow: React → `/api/issues` (Vite proxy in dev) → Express route → controller → Mongoose model → MongoDB. Errors bubble to one central error-handling middleware that returns consistent JSON.
+## 5. API Endpoints
 
-### API
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/issues` | List issues with search, filters, and pagination |
+| GET | `/api/issues/stats` | Get counts for each status |
+| GET | `/api/issues/:id` | Get a specific issue |
+| POST | `/api/issues` | Create a new issue |
+| PATCH | `/api/issues/:id` | Update issue fields or status |
+| DELETE | `/api/issues/:id` | Delete an issue |
 
-| Method | Endpoint             | Description                                        |
-| ------ | -------------------- | -------------------------------------------------- |
-| GET    | `/api/issues`        | List. Query: `status`, `priority`, `q`, `page`, `limit` |
-| GET    | `/api/issues/stats`  | Count of issues per status                         |
-| GET    | `/api/issues/:id`    | Get one issue                                      |
-| POST   | `/api/issues`        | Create (always starts as `Open`)                   |
-| PATCH  | `/api/issues/:id`    | Update fields / move status (validated transition) |
-| DELETE | `/api/issues/:id`    | Delete                                             |
+### Query Parameters
 
-## Setup and installation
+The issue listing endpoint supports:
 
-**Prerequisites:** Node.js 18+, and MongoDB running locally *or* a MongoDB Atlas connection string.
+- `status` – Filter by issue status.
+- `priority` – Filter by priority.
+- `q` – Search title and description.
+- `page` – Select page number.
+- `limit` – Set the number of issues per page.
+
+Example:
+
+```text
+GET /api/issues?status=Open&priority=High&page=1&limit=10
+```
+
+## 6. Installation and Setup
+
+### Prerequisites
+
+- Node.js 18 or later.
+- npm.
+- MongoDB local installation or MongoDB Atlas.
+- Git.
+
+### Step 1: Clone the Repository
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Revanth9911/issue-tracker.git
 cd issue-tracker
+```
 
-# Backend
+### Step 2: Install Backend Dependencies
+
+```bash
 cd backend
 npm install
-cp .env.example .env      # edit MONGODB_URI if needed
-cd ..
+```
 
-# Frontend
+Create a `.env` file by copying `.env.example`.
+
+On Windows Command Prompt:
+
+```cmd
+copy .env.example .env
+```
+
+Configure the MongoDB connection string in `.env` according to the example file.
+
+### Step 3: Install Frontend Dependencies
+
+Open a second terminal from the project root:
+
+```bash
 cd frontend
 npm install
 ```
 
-## Running the application
+### Step 4: Start the Backend
 
-Open two terminals:
-
-```bash
-# Terminal 1 - API on http://localhost:5000
-cd backend && npm run dev
-
-# Terminal 2 - UI on http://localhost:5173
-cd frontend && npm run dev
-```
-
-## Running tests
+From the backend directory:
 
 ```bash
-cd backend
-npm test
+npm run dev
 ```
 
-Tests start an in-memory MongoDB (downloads a MongoDB binary on first run, so it needs internet access once).
+Backend URL:
 
-## Screenshots / demo
+`http://localhost:5000`
 
-<!-- TODO: add 2-3 screenshots (list view, create form with validation error, filtered view) or a short GIF/Loom link -->
+### Step 5: Start the Frontend
 
-## Known limitations
+From the frontend directory:
 
-- No authentication or user accounts; assignee is free text.
-- No comment history or audit log on issues.
-- Search uses a case-insensitive regex, which is fine at this scale but not suited to very large collections (a text index would be the next step).
-- Frontend has no automated tests; it was checked manually.
+```bash
+npm run dev
+```
 
-## AI development experience (Code0)
+Frontend URL:
 
-<!--
-TODO: Fill this section in yourself, with real examples from your own use of the Code0 VS Code extension.
-Aim for 3-5 entries. For each one, write:
-  1. Task        - what you asked Code0 to do
-  2. How it helped - what it produced / sped up
-  3. What I verified - how YOU checked it (ran it, read the code, wrote a test, found and fixed a problem)
-  4. Outcome     - what ended up in the repo
-Only list things you actually did.
--->
+`http://localhost:5173`
 
-### 1. <task>
-- **What I asked Code0:**
-- **How it helped:**
-- **What I verified myself:**
-- **Outcome:**
+Open the frontend URL in your browser to use the application.
 
-### 2. <task>
-- **What I asked Code0:**
-- **How it helped:**
-- **What I verified myself:**
-- **Outcome:**
+## 7. Testing and Build
 
-### 3. <task>
-- **What I asked Code0:**
-- **How it helped:**
-- **What I verified myself:**
-- **Outcome:**
+### Backend Tests
+
+From the project root:
+
+```bash
+npm --prefix backend test
+```
+
+Latest verified result:
+
+**25 tests passed, 25 total.**
+
+### Frontend Production Build
+
+```bash
+npm --prefix frontend run build
+```
+
+Latest verified result:
+
+**Production build completed successfully.**
+
+## 8. Application Screenshots
+
+### Main Dashboard
+
+Displays issue counts, issue creation form, issue cards, and available filters.
+
+![Issue Tracker Dashboard](screenshots/dashboard.png)
+
+### Priority Filtering
+
+Demonstrates filtering issues by priority.
+
+![Priority Filtering](screenshots/filter.png)
+
+### Form Validation
+
+Demonstrates validation when a required issue title is missing.
+
+![Form Validation](screenshots/validation.png)
+
+### Closed Issues – Read-only
+
+Demonstrates that Closed issues do not display an Edit button.
+
+![Closed Issue Read Only](screenshots/closed-issue-readonly.png)
+
+## 9. AI-Assisted Development Experience – Code0
+
+The Code0 VS Code extension was used during development to inspect the application, plan improvements, implement fixes, and review changes.
+
+### Activity 1 – Code Review and Bug Analysis
+
+**Task:** Inspect the existing issue tracker and identify potential bugs.
+
+**Code0 contribution:**
+- Reviewed application behavior and source code.
+- Identified potential issues involving pagination, search responses, statistics loading, and malformed query parameters.
+- Helped identify areas requiring further investigation.
+
+**Outcome:** Used the review findings to guide subsequent improvements.
+
+### Activity 2 – Closed Issues Read-only
+
+**Task:** Prevent users from editing issues after they reach Closed status.
+
+**Code0 contribution:**
+- Hid the Edit button for Closed issues in the frontend.
+- Added a backend guard that returns HTTP 409 for PATCH requests on Closed issues.
+- Added a regression test verifying the issue remains unchanged.
+
+**Outcome:** Closed issues are protected at both frontend and backend levels.
+
+### Activity 3 – Search Query Validation
+
+**Task:** Handle invalid repeated search query parameters.
+
+**Code0 contribution:**
+- Added validation for non-string search query values.
+- Added HTTP 400 handling for invalid repeated query parameters.
+- Added a regression test for repeated `q` parameters.
+
+**Outcome:** Invalid search input is rejected with a clear client error instead of causing a server error.
+
+### Activity 4 – Pagination Recovery
+
+**Task:** Improve pagination behavior after issue deletion or status changes.
+
+**Code0 contribution:**
+- Updated frontend pagination handling.
+- Added recovery when the current page exceeds the available page count after an issue update or deletion.
+
+**Outcome:** The application returns to a valid page instead of remaining on an empty, invalid page.
+
+### Development and Verification
+
+- Reviewed Code0-generated code changes.
+- Used separate Git branches for improvements.
+- Created and merged two GitHub pull requests.
+- Ran backend tests and frontend production builds.
+- Verified the final changes on the `main` branch.
+
+## 10. Known Limitations
+
+- No authentication or user account system.
+- Assignee is currently free text.
+- No issue comments or audit history.
+- Search uses case-insensitive regex matching, which may need optimization for very large collections.
+- Frontend automated tests are not currently included; frontend behavior was checked manually.
+
+## 11. Future Improvements
+
+- User authentication and role-based access.
+- Team-based issue assignment.
+- Issue comments and activity history.
+- Notifications for status changes.
+- Dashboard analytics and reporting.
+- Frontend automated testing.
+
+## 12. GitHub Repository
+
+**Source Code:**  
+https://github.com/Revanth9911/issue-tracker
+
+**Pull Requests:**
+- PR #1 – Closed issues read-only.
+- PR #2 – Search validation and pagination recovery.
+
+---
+
+**Developed for the Frigga Cloud Software Developer Intern Assessment.**
