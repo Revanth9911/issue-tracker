@@ -22,6 +22,10 @@ export default function App() {
         api.listIssues({ ...filters, limit: LIMIT }),
         api.getStats(),
       ]);
+      if (filters.page > list.pages) {
+        setFilters((current) => ({ ...current, page: list.pages }));
+        return;
+      }
       setData(list);
       setStats(s);
     } catch (err) {
