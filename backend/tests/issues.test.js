@@ -95,6 +95,12 @@ describe('GET /api/issues', () => {
     expect(res.body.total).toBe(0);
   });
 
+  it('rejects repeated search query parameters', async () => {
+    const res = await request(app).get('/api/issues?q=alpha&q=beta');
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Invalid search query');
+  });
+
   it('rejects an invalid status filter', async () => {
     const res = await request(app).get('/api/issues?status=Nope');
     expect(res.status).toBe(400);

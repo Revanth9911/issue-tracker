@@ -23,6 +23,9 @@ exports.listIssues = async (req, res, next) => {
       if (!PRIORITIES.includes(priority)) throw new ApiError(400, `Invalid priority filter: ${priority}`);
       filter.priority = priority;
     }
+    if (q !== undefined && typeof q !== 'string') {
+      throw new ApiError(400, 'Invalid search query');
+    }
     if (q && q.trim()) {
       const rx = new RegExp(escapeRegex(q.trim()), 'i');
       filter.$or = [{ title: rx }, { description: rx }];
