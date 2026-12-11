@@ -82,6 +82,7 @@ exports.updateIssue = async (req, res, next) => {
   try {
     const issue = await Issue.findById(req.params.id);
     if (!issue) throw new ApiError(404, 'Issue not found');
+    if (issue.status === 'Closed') throw new ApiError(409, 'Closed issues cannot be updated');
 
     const updates = pick(req.body, EDITABLE_FIELDS);
     if (Object.keys(updates).length === 0) {
