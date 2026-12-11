@@ -161,6 +161,13 @@ describe('GET/PATCH/DELETE /api/issues/:id', () => {
     expect(res.status).toBe(409);
   });
 
+  it('rejects field updates to Closed issues without changing them', async () => {
+    await Issue.findByIdAndUpdate(issue._id, { status: 'Closed' });
+    const res = await request(app).patch(`/api/issues/${issue._id}`).send({ assignee: 'Revanth' });
+    expect(res.status).toBe(409);
+    expect((await Issue.findById(issue._id)).assignee).toBe('');
+  });
+
   it('deletes an issue', async () => {
     const res = await request(app).delete(`/api/issues/${issue._id}`);
     expect(res.status).toBe(204);

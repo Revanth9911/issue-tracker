@@ -28,7 +28,7 @@ export default function IssueCard({ issue, onStatus, onEdit, onDelete }) {
               Move to {s}
             </button>
           ))}
-          <button onClick={() => onEdit(issue)}>Edit</button>
+          {issue.status !== 'Closed' && <button onClick={() => onEdit(issue)}>Edit</button>}
           <button className="danger" onClick={() => onDelete(issue)}>
             Delete
           </button>
